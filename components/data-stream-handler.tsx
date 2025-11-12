@@ -72,6 +72,41 @@ export function DataStreamHandler() {
               status: "idle",
             };
 
+          case "data-polkadot-wallet":
+            // Already handled by onStreamPart - just return current state
+            return draftArtifact;
+
+          case "data-polkadot-transaction":
+            // Already handled by onStreamPart - just return current state
+            return draftArtifact;
+
+          case "data-txDelta":
+            // Handle transaction updates
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(
+                new CustomEvent('polkadot-tx-update', { detail: delta.data })
+              );
+            }
+            return draftArtifact;
+
+          case "data-walletUpdate":
+            // Handle wallet updates
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(
+                new CustomEvent('polkadot-wallet-update', { detail: delta.data })
+              );
+            }
+            return draftArtifact;
+
+          case "data-bawpStateChange":
+            // Handle BAWP state changes
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(
+                new CustomEvent('bawp-state-change', { detail: delta.data })
+              );
+            }
+            return draftArtifact;
+
           default:
             return draftArtifact;
         }

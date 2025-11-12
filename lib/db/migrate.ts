@@ -3,8 +3,12 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
+// Load from .env if .env.local doesn't exist
 config({
   path: ".env.local",
+});
+config({
+  path: ".env",
 });
 
 const runMigrate = async () => {

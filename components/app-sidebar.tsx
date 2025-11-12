@@ -56,7 +56,7 @@ export function AppSidebar({ user }: { user: User | undefined }) {
 
   return (
     <>
-      <Sidebar className="group-data-[side=left]:border-r-0">
+      <Sidebar className="group-data-[side=left]:border-r group-data-[side=left]:border-pink-300 dark:group-data-[side=left]:border-pink-700">
         <SidebarHeader>
           <SidebarMenu>
             <div className="flex flex-row items-center justify-between">

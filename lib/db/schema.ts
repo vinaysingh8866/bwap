@@ -171,3 +171,82 @@ export const stream = pgTable(
 );
 
 export type Stream = InferSelectModel<typeof stream>;
+
+// ============================================================================
+// Polkadot & BAWP Tables
+// ============================================================================
+
+/**
+ * Polkadot wallet connections
+ */
+export const polkadotWallet = pgTable("PolkadotWallet", {
+  id: uuid("id").primaryKey().notNull().defaultRandom(),
+  userId: uuid("userId")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  chain: varchar("chain", { length: 20 }).notNull(), // 'polkadot', 'kusama', 'westend'
+  address: varchar("address", { length: 48 }).notNull(),
+  name: varchar("name", { length: 100 }), // Optional wallet name
+  source: varchar("source", { length: 50 }), // 'polkadot-js', 'talisman', 'subwallet'
+  isActive: boolean("isActive").notNull().default(true),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
+});
+
+export type PolkadotWallet = InferSelectModel<typeof polkadotWallet>;
+
+/**
+ * Polkadot transaction history
+ */
+export const polkadotTransaction = pgTable("PolkadotTransaction", {
+  id: uuid("id").primaryKey().notNull().defaultRandom(),
+  userId: uuid("userId")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  walletId: uuid("walletId")
+    .notNull()
+    .references(() => polkadotWallet.id, { onDelete: "cascade" }),
+  chain: varchar("chain", { length: 20 }).notNull(),
+  txHash: varchar("txHash", { length: 66 }),
+  extrinsicIndex: varchar("extrinsicIndex", { length: 50 }),
+  type: varchar("type", { length: 50 }).notNull(), // 'transfer', 'stake', 'unstake', 'vote'
+  status: varchar("status", { length: 20 }).notNull(), // 'pending', 'signed', 'broadcast', 'finalized', 'failed'
+  blockNumber: varchar("blockNumber", { length: 20 }),
+  blockHash: varchar("blockHash", { length: 66 }),
+
+  // Transaction details (JSON)
+  params: jsonb("params").notNull(), // { recipient, amount, etc. }
+  fee: varchar("fee", { length: 30 }), // Actual fee paid
+  estimatedFee: varchar("estimatedFee", { length: 30 }),
+
+  // Error handling
+  error: text("error"),
+
+  // Timestamps
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  signedAt: timestamp("signedAt"),
+  broadcastAt: timestamp("broadcastAt"),
+  finalizedAt: timestamp("finalizedAt"),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
+});
+
+export type PolkadotTransaction = InferSelectModel<typeof polkadotTransaction>;
+
+/**
+ * BAWP State Machine state per user
+ */
+export const bawpState = pgTable("BAWPState", {
+  id: uuid("id").primaryKey().notNull().defaultRandom(),
+  userId: uuid("userId")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" })
+    .unique(),
+  currentState: varchar("currentState", { length: 50 }).notNull(),
+  previousState: varchar("previousState", { length: 50 }),
+  history: jsonb("history").notNull().default([]), // Array of state transitions
+  metadata: jsonb("metadata"), // Additional context
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
+});
+
+export type BAWPState = InferSelectModel<typeof bawpState>;

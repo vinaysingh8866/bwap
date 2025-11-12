@@ -29,12 +29,26 @@ import { useSidebar } from "./ui/sidebar";
 import { VersionFooter } from "./version-footer";
 import type { VisibilityType } from "./visibility-selector";
 
-export const artifactDefinitions = [
+// Document artifacts (saveable to database)
+export const documentArtifactDefinitions = [
   textArtifact,
   codeArtifact,
   imageArtifact,
   sheetArtifact,
 ];
+
+// Non-document artifacts (ephemeral, not saved)
+export const ephemeralArtifactDefinitions = [
+  // Polkadot artifacts are now rendered inline in chat, not as artifacts
+];
+
+// All artifacts
+export const artifactDefinitions = [
+  ...documentArtifactDefinitions,
+  ...ephemeralArtifactDefinitions,
+];
+
+export type DocumentArtifactKind = (typeof documentArtifactDefinitions)[number]["kind"];
 export type ArtifactKind = (typeof artifactDefinitions)[number]["kind"];
 
 export type UIArtifact = {

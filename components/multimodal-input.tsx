@@ -308,7 +308,7 @@ function PureMultimodalInput({
       />
 
       <PromptInput
-        className="rounded-xl border border-border bg-background p-3 shadow-xs transition-all duration-200 focus-within:border-border hover:border-muted-foreground/50"
+        className="rounded-xl border border-pink-300 bg-background p-3 shadow-xs transition-all duration-200 focus-within:border-pink-500 hover:border-pink-400 dark:border-pink-700 dark:focus-within:border-pink-500 dark:hover:border-pink-600"
         onSubmit={(event) => {
           event.preventDefault();
           if (status !== "ready") {

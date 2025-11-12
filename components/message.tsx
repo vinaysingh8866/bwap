@@ -24,6 +24,7 @@ import { MessageEditor } from "./message-editor";
 import { MessageReasoning } from "./message-reasoning";
 import { PreviewAttachment } from "./preview-attachment";
 import { Weather } from "./weather";
+import { PolkadotTransactionCard } from "./polkadot-transaction-card";
 
 const PurePreviewMessage = ({
   chatId,
@@ -134,7 +135,7 @@ const PurePreviewMessage = ({
                       data-testid="message-content"
                       style={
                         message.role === "user"
-                          ? { backgroundColor: "#006cff" }
+                          ? { backgroundColor: "#e91e63" }
                           : undefined
                       }
                     >
@@ -179,6 +180,37 @@ const PurePreviewMessage = ({
                       <ToolOutput
                         errorText={undefined}
                         output={<Weather weatherAtLocation={part.output} />}
+                      />
+                    )}
+                  </ToolContent>
+                </Tool>
+              );
+            }
+
+            if (type === "tool-sendTransaction") {
+              const { toolCallId, state } = part;
+
+              return (
+                <Tool defaultOpen={true} key={toolCallId}>
+                  <ToolHeader state={state} type="tool-sendTransaction" />
+                  <ToolContent>
+                    {state === "input-available" && (
+                      <ToolInput input={part.input} />
+                    )}
+                    {state === "output-available" && (
+                      <ToolOutput
+                        errorText={part.output?.error}
+                        output={!part.output?.error && (
+                          <PolkadotTransactionCard
+                            transactionId={part.output?.transactionId}
+                            extrinsic={part.output?.extrinsic}
+                            recipient={part.output?.recipient}
+                            amount={part.output?.amount}
+                            amountFormatted={part.output?.amountFormatted}
+                            estimatedFee={part.output?.estimatedFee}
+                            chain={part.output?.chain}
+                          />
+                        )}
                       />
                     )}
                   </ToolContent>

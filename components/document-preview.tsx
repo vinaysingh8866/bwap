@@ -13,7 +13,8 @@ import useSWR from "swr";
 import { useArtifact } from "@/hooks/use-artifact";
 import type { Document } from "@/lib/db/schema";
 import { cn, fetcher } from "@/lib/utils";
-import type { ArtifactKind, UIArtifact } from "./artifact";
+import type { ArtifactKind, UIArtifact, DocumentArtifactKind } from "./artifact";
+import { documentArtifactDefinitions } from "./artifact";
 import { CodeEditor } from "./code-editor";
 import { DocumentToolCall, DocumentToolResult } from "./document";
 import { InlineDocumentSkeleton } from "./document-skeleton";
@@ -84,12 +85,17 @@ export function DocumentPreview({
     return <LoadingSkeleton artifactKind={result.kind ?? args.kind} />;
   }
 
+  // Only show document artifacts in preview, not ephemeral artifacts like polkadot
+  const isDocumentArtifact = documentArtifactDefinitions.some(
+    def => def.kind === artifact.kind
+  );
+
   const document: Document | null = previewDocument
     ? previewDocument
-    : artifact.status === "streaming"
+    : artifact.status === "streaming" && isDocumentArtifact
       ? {
           title: artifact.title,
-          kind: artifact.kind,
+          kind: artifact.kind as DocumentArtifactKind,
           content: artifact.content,
           id: artifact.documentId,
           createdAt: new Date(),

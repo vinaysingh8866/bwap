@@ -40,7 +40,12 @@ export const Suggestion = ({
 
   return (
     <Button
-      className={cn("cursor-pointer rounded-full px-4", className)}
+      className={cn(
+        "cursor-pointer rounded-full px-4",
+        "border-pink-300 text-pink-600 hover:bg-pink-50 hover:text-pink-700 hover:border-pink-400",
+        "dark:border-pink-700 dark:text-pink-400 dark:hover:bg-pink-950 dark:hover:text-pink-300 dark:hover:border-pink-600",
+        className
+      )}
       onClick={handleClick}
       size={size}
       type="button"
